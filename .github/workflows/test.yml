@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ocaml-nox ocaml-dune
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ocaml ocaml-dune
       - run: dune build
       - run: dune test
       - run: dune exec ./bool_tool.exe -- "equal not (a and b) , not a or not b"
