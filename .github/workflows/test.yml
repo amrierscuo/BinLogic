@@ -16,11 +16,18 @@ jobs:
           dune exec ./bool_tool.exe -- "turing a xor b" > xor.txt
           dune exec ./bool_tool.exe -- --machine xor.txt 10 | tee result.txt
           grep -qx 'Tape:  1' result.txt
+      - name: Run the handwritten bytecode with ocamlrun
+        run: |
+          ocamlrun -M
+          (head -c -12 demo/hello.byte; ocamlrun -M | tr -d '\n') > hello.byte
+          ocamlrun hello.byte | tee hello.txt
+          grep -qx 'hello world' hello.txt
+          dune exec ./bool_tool.exe -- --bytecode demo/hello.byte
       - name: Build the page
         run: |
           dune build --profile release ./web/web.bc.js
           mkdir site
-          cp web/index.html web/aero.css web/app.js site/
+          cp web/index.html web/aero.css web/app.js demo/hello.byte site/
           cp _build/default/web/web.bc.js site/binlogic.js
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

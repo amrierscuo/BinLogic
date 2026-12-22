@@ -34,10 +34,18 @@ let run_machine path input =
      | Turing.Paused -> print_endline "Stopped at a breakpoint"
      | Turing.Limit -> print_endline "Still running: stopped here")
 
+let run_bytecode path =
+  match Bytecode.run (Bytecode.start (Bytecode.load (read_file path))) with
+  | machine -> print_string machine.output
+  | exception (Bytecode.Error message | Sys_error message) ->
+    prerr_endline ("Error: " ^ message);
+    exit 1
+
 let main () =
   match List.tl (Array.to_list Sys.argv) with
   | [ "--machine"; path ] -> run_machine path ""
   | [ "--machine"; path; input ] -> run_machine path input
+  | [ "--bytecode"; path ] -> run_bytecode path
   | [] ->
     print_endline "BinLogic. Type 'help' for the commands, 'exit' to quit.";
     loop Commands.start

@@ -127,13 +127,38 @@ dd { margin: 0; }
 #answer { flex: 1; min-height: 160px; margin: 0; padding: 14px; overflow: auto; font: 14px/1.5 var(--mono); }
 .note { margin: 0; padding: 10px 14px; color: var(--muted); border-top: 1px solid var(--line); background: #fffaf5; }
 
+/* ---- bytecode demo ---- */
+
+.gap { width: 12px; }
+#demoMessage { color: var(--title); }
+#demoMessage.error { color: #a3150c; }
+.bytes { min-width: 0; min-height: 0; overflow: auto; }
+table { width: 100%; border-collapse: collapse; font: 13px/1.4 var(--mono); }
+th { position: sticky; top: 0; padding: 5px 10px; font: 600 13px "Segoe UI", system-ui, sans-serif; color: var(--title); text-align: left; background: linear-gradient(#fffaf5, #fbeee1); box-shadow: 0 1px var(--line); }
+td { padding: 3px 10px; vertical-align: top; overflow-wrap: anywhere; }
+td:first-child { width: 80px; color: #7d6450; }
+td:nth-child(2) { width: calc(23ch + 24px); min-width: calc(23ch + 24px); color: #8d3503; }
+tr.next { background: linear-gradient(#ffe9cf, #ffd3a3); box-shadow: inset 3px 0 var(--accent); }
+#demo h2:first-child { margin-top: 0; }
+#demo aside pre { min-height: 28px; margin: 0; padding: 4px 8px; overflow: auto; font: 13px/1.5 var(--mono); border: 1px solid #e2c3a8; border-radius: 3px; background: #fff; }
+
 @media (max-width: 820px), (max-height: 480px) {
   body { height: auto; padding: 0; }
   .window { height: auto; min-height: 100vh; border: 0; border-radius: 0; }
   .columns { display: block; }
   .editor { height: 340px; }
+  .bytes { max-height: 420px; }
   aside { border: 0; border-top: 1px solid var(--line); }
   .toolbar label { margin-left: 0; }
+}
+
+@media (max-width: 560px) {
+  header { flex-wrap: wrap; gap: 0 10px; }
+  nav { order: 1; width: 100%; }
+  nav button { flex: 1; padding: 3px 6px; white-space: nowrap; }
+  th, td { padding-left: 7px; padding-right: 7px; }
+  td:first-child { width: 48px; }
+  td:nth-child(2) { width: calc(11ch + 16px); min-width: calc(11ch + 16px); }
 }
 
 /* 16px keeps iPhones from zooming the page while typing */

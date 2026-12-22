@@ -225,7 +225,36 @@ let test_machines () =
       check_text "addition" (tape Machines.addition (binary a ^ "+" ^ binary b)) (binary (a + b))
     done
   done;
+  check "hello world" (run_example Machines.hello "" = ("halt", "hello_world", 11));
   check "busy beaver" (run_example Machines.beaver "" = ("halt", "1_111111111111", 107))
+
+let test_bytecode () =
+  let channel = open_in_bin "demo/hello.byte" in
+  let file = really_input_string channel (in_channel_length channel) in
+  close_in channel;
+  let program = Bytecode.load file in
+  let machine = Bytecode.(run (start program)) in
+  check_text "bytecode output" machine.output "hello world\n";
+  check "bytecode steps" (machine.steps = 13 && machine.buffer = "");
+  check "every byte is explained"
+    (String.concat "" (List.map (fun (row : Bytecode.row) -> row.bytes) program.rows) = file);
+  (* A damaged file may work or be refused, but nothing else. *)
+  let survives name file =
+    check name
+      (match Bytecode.(run (start (load file))) with
+       | _ | exception Bytecode.Error _ -> true
+       | exception _ -> false)
+  in
+  String.iteri
+    (fun i _ ->
+      survives (Printf.sprintf "first %d bytes" i) (String.sub file 0 i);
+      survives (Printf.sprintf "without the first %d bytes" i) (String.sub file i (String.length file - i));
+      List.iter
+        (fun byte ->
+          survives (Printf.sprintf "byte %d is %d" i byte)
+            (String.mapi (fun j c -> if i = j then Char.chr byte else c) file))
+        [ 0; 1; 5; 19; 97; 127; 128; 255 ])
+    file
 
 (* The generated machine gives the value of the expression on every row of its table. *)
 let test_from_logic () =
@@ -282,6 +311,7 @@ let test_turing_rules () =
 
 let () =
   test_machines ();
+  test_bytecode ();
   test_from_logic ();
   test_turing_rules ();
   test_constants ();

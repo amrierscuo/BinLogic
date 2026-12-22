@@ -191,12 +191,99 @@ function answer(action) {
 }
 
 function choose(name) {
-  for (const other of ["Turing", "Logic"]) {
+  for (const other of ["Turing", "Logic", "Demo"]) {
     $(`tab${other}`).setAttribute("aria-selected", other === name);
     $(other.toLowerCase()).hidden = other !== name;
   }
-  if (name === "Logic") stop();
-  else if (!changed) show(false); // an error message stays where it was
+  stop();
+  demoStop();
+  if (name === "Turing" && !changed) show(false); // an error message stays where it was
+}
+
+// ---------- bytecode demo ----------
+
+let demoBytes = null, demoTimer = 0;
+
+function demoSay(text, error = false) {
+  $("demoMessage").textContent = text;
+  $("demoMessage").className = error ? "error" : "";
+}
+
+async function demoProject() {
+  demoStop();
+  try {
+    const response = await fetch("hello.byte");
+    if (!response.ok) throw new Error(response.status);
+    demoOpen("hello.byte", new Uint8Array(await response.arrayBuffer()));
+  } catch { demoSay("hello.byte could not be loaded. Use Open file.", true); }
+}
+
+function demoOpen(name, bytes) {
+  demoStop();
+  const result = binlogic.demoLoad(Array.from(bytes, b => String.fromCharCode(b)).join(""));
+  if (result.error) {
+    demoSay(`${name}: ${result.error}`, true);
+    demoBytes = null;
+    result.rows = [];
+  } else {
+    demoBytes = bytes;
+    demoSay("");
+  }
+  $("demoName").textContent = demoBytes ? `${name}, ${bytes.length} bytes` : "";
+  $("demoRows").replaceChildren(...result.rows.map(row => {
+    const line = document.createElement("tr");
+    if (row.section === "CODE") line.className = "code-row";
+    for (const text of [row.section, row.bytes, row.meaning]) line.insertCell().textContent = text;
+    return line;
+  }));
+  $("demoSave").disabled = !demoBytes;
+  $("demoSave").dataset.name = name;
+  demoShow();
+}
+
+function demoShow() {
+  const now = binlogic.demoView();
+  $("demoSteps").textContent = now.steps ?? 0;
+  $("demoOutput").textContent = now.output ?? "";
+  $("demoAccumulator").textContent = now.accumulator ?? "";
+  $("demoStack").textContent = now.stack?.length ? now.stack.join("\n") : "empty";
+  $("demoRows").querySelectorAll(".code-row").forEach((row, i) => {
+    row.classList.toggle("next", i === now.next);
+    if (i === now.next && now.steps) row.scrollIntoView({ block: "nearest" });
+  });
+  $("demoRun").disabled = $("demoReset").disabled = !demoBytes;
+  $("demoStep").disabled = now.finished;
+  if (demoBytes && now.finished && !$("demoMessage").textContent) demoSay("Finished without errors");
+  return now;
+}
+
+function demoStep() {
+  const error = binlogic.demoStep();
+  if (error) demoSay(error, true);
+  if (demoShow().finished || error) demoStop();
+}
+
+function demoRun() {
+  if (demoTimer) { demoStop(); return; }
+  demoSay("");
+  if (binlogic.demoView().finished) binlogic.demoReset();
+  demoTimer = setInterval(demoStep, 250);
+  $("demoRun").textContent = "Pause";
+  demoStep();
+}
+
+function demoStop() {
+  clearInterval(demoTimer);
+  demoTimer = 0;
+  $("demoRun").textContent = "Run";
+}
+
+function demoSave() {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([demoBytes], { type: "application/octet-stream" }));
+  link.download = $("demoSave").dataset.name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
 }
 
 // ---------- start ----------
@@ -212,6 +299,20 @@ $("program").onscroll = scrolled;
 for (const id of ["input", "oneWay", "nondeterministic"]) $(id).oninput = () => { edited(); load(); };
 $("tabTuring").onclick = () => choose("Turing");
 $("tabLogic").onclick = () => choose("Logic");
+$("tabDemo").onclick = () => { choose("Demo"); if (!demoBytes) demoProject(); };
+$("demoRun").onclick = demoRun;
+$("demoStep").onclick = () => { demoStop(); demoStep(); };
+$("demoReset").onclick = () => { demoStop(); binlogic.demoReset(); demoSay(""); demoShow(); };
+$("demoProject").onclick = demoProject;
+$("demoOpen").onclick = () => $("demoFile").click();
+$("demoFile").onchange = async () => {
+  const file = $("demoFile").files[0];
+  if (!file) return;
+  if (file.size > 1e6) { demoSay("This file is too big for the demo", true); return; }
+  demoOpen(file.name, new Uint8Array(await file.arrayBuffer()));
+  $("demoFile").value = ""; // so the same file can be opened again
+};
+$("demoSave").onclick = demoSave;
 $("logicForm").onsubmit = e => { e.preventDefault(); answer(e.submitter?.value ?? ""); };
 new ResizeObserver(() => { if (!$("turing").hidden && !running) { const text = $("message").textContent, error = $("message").className, line = markedLine; show(false); if (error || !$("message").textContent) { say(text, Boolean(error)); mark(line, Boolean(error)); } } }).observe($("tape"));
 

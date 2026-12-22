@@ -1,7 +1,7 @@
 (library
  (name binlogic)
  (wrapped false)
- (modules logic turing machines commands))
+ (modules logic turing machines bytecode commands))
 
 (executable
  (name bool_tool)
@@ -11,4 +11,5 @@
 (test
  (name test_binlogic)
  (modules test_binlogic)
+ (deps demo/hello.byte)
  (libraries binlogic))

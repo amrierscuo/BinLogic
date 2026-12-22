@@ -10,6 +10,23 @@ let from_logic title text =
   let program, input = Turing.of_expression (Logic.parse text) in
   { title; input; options = Turing.standard; program }
 
+let hello =
+  deterministic "Hello world" ""
+    [ "; Writes hello world on an empty tape.";
+      "; Each state writes one letter and moves right.";
+      "";
+      "0 _ h r 1";
+      "1 _ e r 2";
+      "2 _ l r 3";
+      "3 _ l r 4";
+      "4 _ o r 5";
+      "5 _ _ r 6      ; the space is a blank cell";
+      "6 _ w r 7";
+      "7 _ o r 8";
+      "8 _ r r 9";
+      "9 _ l r 10";
+      "10 _ d * halt" ]
+
 let palindrome =
   deterministic "Palindrome" "1001001"
     [ "; Accepts a word of 0s and 1s that reads the same both ways.";
@@ -115,5 +132,5 @@ let guess =
     with options = { Turing.standard with Turing.nondeterministic = true } }
 
 let all =
-  [ from_logic "Logic: majority of three" "a and b or a and c or b and c";
+  [ hello; from_logic "Logic: majority of three" "a and b or a and c or b and c";
     palindrome; increment; addition; parentheses; beaver; guess ]

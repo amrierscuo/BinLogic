@@ -25,7 +25,7 @@ a b | a -> b
 With OCaml 4.14 or later:
 
 ```
-ocamlc -o bool_tool logic.ml turing.ml commands.ml bool_tool.ml
+ocamlc -o bool_tool logic.ml turing.ml commands.ml bytecode.ml bool_tool.ml
 ./bool_tool
 ```
 
@@ -99,7 +99,24 @@ The machine starts in state `0` and stops in any state that begins with `halt`. 
 
 The page adds step by step execution, undo, a tape that ends on the left, nondeterministic machines and links that contain the program. The rule syntax is that of [Anthony Morphett's simulator](https://morphett.info/turing/turing.html), so programs written for it can be pasted here. The code, the examples and the page are separate work.
 
-To build the page, install `js_of_ocaml`, run `dune build ./web/web.bc.js` and put `_build/default/web/web.bc.js` next to the files in `web` as `binlogic.js`.
+To build the page, install `js_of_ocaml`, run `dune build ./web/web.bc.js` and put `_build/default/web/web.bc.js` next to the files in `web` as `binlogic.js`, together with `demo/hello.byte`.
+
+## Hello world in bytecode
+
+`demo/hello.byte` is an OCaml program written byte by byte, with no source code and no compiler. It is 207 bytes long: 14 instructions of the OCaml virtual machine, the names of the three functions they call, and the text to print.
+
+```
+./bool_tool --bytecode demo/hello.byte
+```
+
+The Demo tab of the page shows what every byte means and runs the program one instruction at a time. It can also open and save bytecode files, but only runs simple ones, without functions or jumps.
+
+The file runs with the `ocamlrun` of OCaml 5.4. The last 12 bytes name the version, so for another one replace them:
+
+```
+(head -c -12 demo/hello.byte; ocamlrun -M | tr -d '\n') > hello.byte
+ocamlrun hello.byte
+```
 
 ## How it works
 
@@ -111,6 +128,8 @@ To build the page, install `js_of_ocaml`, run `dune build ./web/web.bc.js` and p
 | `logic.ml` | expressions and algorithms |
 | `turing.ml` | Turing machines |
 | `machines.ml` | example programs |
+| `bytecode.ml` | reader and virtual machine for simple bytecode files |
+| `demo/hello.byte` | hello world in bytecode |
 | `commands.ml` | commands |
 | `bool_tool.ml` | interactive tool and command line |
 | `web` | page |

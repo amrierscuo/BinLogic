@@ -16,6 +16,7 @@
       <nav role="tablist">
         <button type="button" role="tab" id="tabTuring" aria-controls="turing" aria-selected="true">Turing machine</button>
         <button type="button" role="tab" id="tabLogic" aria-controls="logic" aria-selected="false">Logic</button>
+        <button type="button" role="tab" id="tabDemo" aria-controls="demo" aria-selected="false">Demo</button>
       </nav>
       <a href="https://github.com/amrierscuo/BinLogic">Source code</a>
     </header>
@@ -81,6 +82,38 @@
       </form>
       <pre id="answer" role="status"></pre>
       <p class="note">Operators, from the tightest: <code>not</code> <code>and</code> <code>xor</code> <code>or</code> <code>-></code> <code>&lt;-></code>. Compare two expressions with <code>equal a -> b , not a or b</code>, name one with <code>x = a or b</code>, or type <code>help</code>.</p>
+    </main>
+
+    <main id="demo" role="tabpanel" aria-labelledby="tabDemo" hidden>
+      <div class="toolbar">
+        <button type="button" id="demoRun" class="main">Run</button>
+        <button type="button" id="demoStep">Step</button>
+        <button type="button" id="demoReset">Reset</button>
+        <span class="gap"></span>
+        <button type="button" id="demoProject">Load hello.byte</button>
+        <button type="button" id="demoOpen">Open file</button>
+        <button type="button" id="demoSave">Save file</button>
+        <input type="file" id="demoFile" aria-label="Bytecode file" hidden>
+      </div>
+      <div class="status">
+        <span id="demoName"></span>
+        <span>Steps <b id="demoSteps">0</b></span>
+        <span id="demoMessage" role="status"></span>
+      </div>
+      <div class="columns">
+        <div class="bytes"><table><thead><tr><th>Section</th><th>Bytes</th><th>Meaning</th></tr></thead><tbody id="demoRows"></tbody></table></div>
+        <aside>
+          <h2>Output</h2>
+          <pre id="demoOutput"></pre>
+          <h2>Accumulator</h2>
+          <pre id="demoAccumulator"></pre>
+          <h2>Stack, top first</h2>
+          <pre id="demoStack"></pre>
+          <h2>What this is</h2>
+          <p><code>hello.byte</code> is an OCaml program written directly as bytes, with no source code and no compiler. The numbers are the instructions of the OCaml virtual machine, <code>ocamlrun</code>.</p>
+          <p>This page runs only simple bytecode files, without functions or jumps.</p>
+        </aside>
+      </div>
     </main>
   </div>
   <noscript>This page needs JavaScript.</noscript>

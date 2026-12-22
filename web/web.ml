@@ -1,4 +1,5 @@
-(* What the page can ask: the commands of BinLogic and one Turing machine. *)
+(* What the page can ask: the commands of BinLogic one Turing machine
+   and one bytecode program. *)
 
 open Js_of_ocaml
 
@@ -105,6 +106,50 @@ let view radius =
       ("reason", text reason);
       ("undo", flag (!recent <> [] || !older <> [])) ]
 
+(* ---- Bytecode demo ---- *)
+
+let demo = ref None
+
+let hex bytes =
+  String.to_seq bytes
+  |> Seq.map (fun c -> Printf.sprintf "%02x" (Char.code c))
+  |> List.of_seq |> String.concat " "
+
+(* Returns the rows of the file, or the error. *)
+let demo_load bytes =
+  match Bytecode.load (Js.to_bytestring bytes) with
+  | program ->
+    demo := Some (Bytecode.start program);
+    let row (r : Bytecode.row) =
+      record
+        [ ("section", text r.section); ("bytes", text (hex r.bytes)); ("meaning", text r.meaning) ]
+    in
+    record [ ("rows", list row program.rows) ]
+  | exception Bytecode.Error message ->
+    demo := None;
+    record [ ("error", text message) ]
+
+(* Returns the error, or an empty text. *)
+let demo_step () =
+  match Option.map Bytecode.step !demo with
+  | machine ->
+    demo := machine;
+    text ""
+  | exception Bytecode.Error message -> text message
+
+let demo_reset () =
+  demo := Option.map (fun (m : Bytecode.machine) -> Bytecode.start m.program) !demo
+
+let demo_view () =
+  match !demo with
+  | None -> record [ ("finished", flag true) ]
+  | Some machine ->
+    let show value = text (Bytecode.show value) in
+    record
+      [ ("next", number machine.pc); ("steps", number machine.steps);
+        ("accumulator", show machine.accumulator); ("stack", list show machine.stack);
+        ("output", text machine.output); ("finished", flag (Bytecode.finished machine)) ]
+
 let examples =
   let example (e : Machines.example) =
     record
@@ -123,4 +168,8 @@ let () =
           ("run", Js.Unsafe.inject (Js.wrap_callback run));
           ("undo", Js.Unsafe.inject (Js.wrap_callback undo));
           ("view", Js.Unsafe.inject (Js.wrap_callback view));
+          ("demoLoad", Js.Unsafe.inject (Js.wrap_callback demo_load));
+          ("demoStep", Js.Unsafe.inject (Js.wrap_callback demo_step));
+          ("demoReset", Js.Unsafe.inject (Js.wrap_callback demo_reset));
+          ("demoView", Js.Unsafe.inject (Js.wrap_callback demo_view));
           ("examples", examples) |])
