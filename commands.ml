@@ -19,6 +19,7 @@ let help =
       "  sat E          find values that make E true";
       "  valid E        check whether E is always true";
       "  equal E , F    check whether E and F are equivalent";
+      "  turing E       a Turing machine that computes E";
       "  name = E       use a name for an expression";
       "  defs           list the names defined so far";
       "  clear          forget all the names";
@@ -89,7 +90,7 @@ let split_command line =
   | None -> (String.lowercase_ascii line, "")
 
 let command_names =
-  [ "table"; "simplify"; "dnf"; "cnf"; "sat"; "valid"; "equal"; "defs"; "clear"; "help"; "exit"; "quit" ]
+  [ "table"; "simplify"; "dnf"; "cnf"; "sat"; "valid"; "equal"; "turing"; "defs"; "clear"; "help"; "exit"; "quit" ]
 
 let define state name text =
   if not (Logic.is_variable_name name) || List.mem (String.lowercase_ascii name) command_names then
@@ -122,6 +123,7 @@ let run state line =
      | "cnf", text -> transform Logic.cnf text
      | "sat", text -> reply (satisfiable (parse text))
      | "valid", text -> reply (validity (parse text))
+     | "turing", text -> reply (fst (Turing.of_expression (parse text)))
      | "equal", text ->
        (match split_at ',' text with
         | Some (a, b) -> reply (equivalence (parse a) (parse b))

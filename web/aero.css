@@ -1,0 +1,147 @@
+/* Windows 7 style glass in the orange of OCaml. Gradients only: no images, no fonts to download. */
+:root {
+  --ink: #221a14;
+  --title: #5a2606;
+  --muted: #75604f;
+  --accent: #c24a06;
+  --edge-top: rgba(200, 130, 75, .65);
+  --edge-bottom: rgba(150, 75, 20, .8);
+  --line: rgba(180, 105, 50, .5);
+  --streaks: repeating-linear-gradient(112deg, transparent 0 90px, rgba(255,255,255,.22) 160px, transparent 210px 330px, rgba(255,255,255,.14) 380px, transparent 420px 560px);
+  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --row: 20px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  height: 100vh;
+  height: 100dvh;
+  padding: 18px;
+  color: var(--ink);
+  font: 13px/1.45 "Segoe UI", system-ui, sans-serif;
+  background:
+    radial-gradient(60% 70% at 78% 12%, rgba(255, 226, 160, .95), transparent),
+    radial-gradient(50% 60% at 12% 92%, rgba(190, 60, 30, .6), transparent),
+    linear-gradient(160deg, #f7a531, #ec6813 52%, #a93c08);
+}
+
+.window {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 7px 7px;
+  border: 1px solid;
+  border-color: rgba(90, 40, 10, .45) rgba(90, 40, 10, .6) rgba(90, 40, 10, .8);
+  border-radius: 8px;
+  background: var(--streaks), rgba(255, 224, 190, .62);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .65), 0 10px 34px rgba(70, 25, 0, .5);
+}
+
+header { display: flex; align-items: flex-end; gap: 22px; padding: 6px 6px 0; color: var(--title); text-shadow: 0 0 8px #fff, 0 0 8px #fff; }
+h1 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+header a { margin: 0 0 8px auto; color: inherit; }
+nav { display: flex; gap: 3px; }
+nav button {
+  min-height: 30px;
+  border-color: var(--edge-top) var(--line) transparent;
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(rgba(255,255,255,.7), rgba(255,255,255,.3) 49%, rgba(255,255,255,.08) 51%, rgba(255,255,255,.3));
+  box-shadow: none;
+}
+nav button[aria-selected="true"] { margin-bottom: -1px; padding-bottom: 4px; background: #fffdfa; border-color: var(--edge-bottom); border-bottom-color: #fffdfa; z-index: 1; }
+
+main { flex: 1; display: flex; flex-direction: column; min-height: 0; border: 1px solid var(--edge-bottom); border-radius: 0 3px 3px 3px; background: #fffdfa; }
+
+button {
+  min-height: 28px;
+  padding: 3px 14px;
+  color: var(--ink);
+  font: inherit;
+  border: 1px solid;
+  border-color: #d0a988 #c2936c #ab7748;
+  border-radius: 6px;
+  background: linear-gradient(rgba(255,255,255,.95), rgba(255,255,255,.45) 49%, rgba(255,255,255,0) 51%, rgba(255,255,255,.5)), #f6dfca;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7), 0 1px 2px rgba(90, 40, 5, .2);
+  transition: border-color .15s, box-shadow .15s;
+  cursor: pointer;
+}
+button.main { min-width: 76px; color: #fff; font-weight: 600; text-shadow: 0 1px 2px rgba(80, 25, 0, .8); border-color: #a9480c; background: linear-gradient(rgba(255,255,255,.42), rgba(255,255,255,.14) 49%, rgba(255,255,255,0) 51%, rgba(255,255,255,.2)), #cf540c; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4), 0 1px 2px rgba(90, 40, 5, .3); }
+button:hover:enabled { border-color: #d4601a; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7), 0 0 8px rgba(236, 104, 19, .6); }
+button:active:enabled { box-shadow: inset 0 1px 4px rgba(90, 40, 5, .5); }
+button:disabled { opacity: .5; cursor: default; }
+input[type="text"], select { width: 100%; min-height: 28px; padding: 3px 7px; color: var(--ink); font: inherit; border: 1px solid #c2936c; border-radius: 3px; background: #fff; }
+#input, #expression { font-family: var(--mono); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+code { font-family: var(--mono); }
+
+/* ---- tape ---- */
+
+.tape { --cell: 44px; position: relative; flex: none; height: 92px; overflow: hidden; border-bottom: 1px solid var(--line); background: linear-gradient(#fff6ec, #fbe3cc 49%, #f7d3b0 51%, #fbe6d2); }
+.cells { position: absolute; top: 16px; left: 50%; display: flex; }
+.cells span { flex: none; width: var(--cell); height: 48px; border: 1px solid #cf9e74; border-left-width: 0; background: linear-gradient(#fff, #fffaf5 49%, #fbeee1 51%, #fffaf4); font: 22px/46px var(--mono); text-align: center; white-space: pre; }
+.cells .edge { background: rgba(120, 60, 20, .16); }
+.head { position: absolute; top: 12px; left: 50%; width: calc(var(--cell) + 4px); height: 56px; margin-left: calc(var(--cell) / -2 - 3px); border: 3px solid var(--accent); border-radius: 7px; box-shadow: 0 0 9px rgba(236, 104, 19, .75), inset 0 14px 10px -8px rgba(255, 255, 255, .9); }
+.head::after { content: ""; position: absolute; top: 100%; left: 50%; margin: 4px 0 0 -8px; border: 8px solid transparent; border-top: 0; border-bottom: 10px solid var(--accent); }
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; flex: none; padding: 8px 10px; border-bottom: 1px solid var(--line); background: linear-gradient(#fffcf9, #fdf1e6 48%, #f9e4d1 52%, #fcefe2); }
+.toolbar label { display: flex; align-items: center; gap: 7px; margin-left: 12px; }
+#speed { width: 130px; accent-color: var(--accent); }
+#speedText { min-width: 9ch; }
+
+.status { display: flex; flex-wrap: wrap; gap: 2px 24px; flex: none; min-height: 32px; padding: 6px 12px; color: var(--muted); border-bottom: 1px solid var(--line); }
+.status b { color: var(--ink); font: 600 13px var(--mono); }
+#message { color: var(--title); }
+#message.error { color: #a3150c; }
+
+/* ---- program ---- */
+
+.columns { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 290px; min-height: 0; }
+.editor { display: flex; min-height: 0; font: 13px/var(--row) var(--mono); }
+.gutter { flex: none; min-width: 42px; padding: 8px 8px; overflow: hidden; color: #927a66; text-align: right; white-space: pre; background: #fbf1e7; border-right: 1px solid #ecd5bf; }
+.code { position: relative; flex: 1; min-width: 0; overflow: hidden; }
+.mark { position: absolute; left: 0; right: 0; top: 8px; height: var(--row); background: linear-gradient(#ffe9cf, #ffd3a3); box-shadow: inset 3px 0 var(--accent); pointer-events: none; }
+.mark.error { background: #ffd9d3; box-shadow: inset 3px 0 #b42318; }
+textarea { position: relative; display: block; width: 100%; height: 100%; padding: 8px 10px; resize: none; border: 0; background: transparent; color: var(--ink); font: inherit; tab-size: 4; white-space: pre; overflow: auto; }
+textarea:focus-visible { outline-offset: -2px; }
+
+aside { min-height: 0; padding: 12px 14px; overflow: auto; border-left: 1px solid var(--line); background: #fffaf5; }
+aside > label { display: block; margin: 9px 0 3px; color: var(--title); }
+aside > label:first-child { margin-top: 0; }
+aside .check { display: flex; align-items: center; gap: 7px; color: var(--ink); }
+.check input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); }
+#share { margin-top: 12px; }
+h2 { margin: 18px 0 4px; font-size: 13px; font-weight: 600; color: var(--title); }
+aside p { margin: 0 0 8px; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0 0 8px; }
+dd { margin: 0; }
+
+/* ---- logic ---- */
+
+#logic .toolbar input { flex: 1 1 100%; min-height: 34px; font-size: 15px; }
+#answer { flex: 1; min-height: 160px; margin: 0; padding: 14px; overflow: auto; font: 14px/1.5 var(--mono); }
+.note { margin: 0; padding: 10px 14px; color: var(--muted); border-top: 1px solid var(--line); background: #fffaf5; }
+
+@media (max-width: 820px), (max-height: 480px) {
+  body { height: auto; padding: 0; }
+  .window { height: auto; min-height: 100vh; border: 0; border-radius: 0; }
+  .columns { display: block; }
+  .editor { height: 340px; }
+  aside { border: 0; border-top: 1px solid var(--line); }
+  .toolbar label { margin-left: 0; }
+}
+
+/* 16px keeps iPhones from zooming the page while typing */
+@media (pointer: coarse) {
+  button { min-height: 40px; }
+  nav button { min-height: 38px; }
+  input[type="text"], select { min-height: 40px; font-size: 16px; }
+  textarea, .gutter { font-size: 16px; }
+  :root { --row: 24px; }
+  .check { min-height: 34px; }
+}

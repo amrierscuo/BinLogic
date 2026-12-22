@@ -1,0 +1,6 @@
+; Built only where js_of_ocaml is installed.
+(executable
+ (name web)
+ (modes js)
+ (optional)
+ (libraries binlogic js_of_ocaml))

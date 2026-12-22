@@ -1,6 +1,8 @@
 # BinLogic
 
-A tool for boolean logic, written in OCaml with no dependencies. It evaluates and simplifies expressions, prints truth tables, compares two expressions and finds values that make an expression true.
+A tool for boolean logic, written in OCaml with no dependencies. It evaluates and simplifies expressions, prints truth tables, compares two expressions and finds values that make an expression true. It also runs Turing machines, and can build one from an expression.
+
+The same code runs in the browser: https://amrierscuo.github.io/BinLogic/
 
 ```
 > a and b or not a and c or b and c
@@ -23,7 +25,7 @@ a b | a -> b
 With OCaml 4.14 or later:
 
 ```
-ocamlc -o bool_tool logic.ml commands.ml bool_tool.ml
+ocamlc -o bool_tool logic.ml turing.ml commands.ml bool_tool.ml
 ./bool_tool
 ```
 
@@ -45,6 +47,7 @@ With [dune](https://dune.build/), use `dune exec ./bool_tool.exe`. Arguments run
 | `sat E` | values that make `E` true, if any |
 | `valid E` | whether `E` is always true, or a counterexample |
 | `equal E , F` | whether the two are equivalent, or values where they differ |
+| `turing E` | a Turing machine that computes `E` |
 | `name = E` | use a name for an expression |
 | `defs`, `clear` | list or forget the names |
 | `help`, `exit` | |
@@ -64,6 +67,40 @@ The table goes from the tightest operator to the loosest. `->` groups to the rig
 
 The operator can also come first, as in `And (Not Zero) One`.
 
+## Turing machines
+
+A program has one rule per line: `state read write direction next`. This one adds one to a binary number:
+
+```
+0 _ _ l add      ; the end of the number: go back
+0 * * r 0
+add 1 0 l add    ; carry
+add * 1 * halt
+```
+
+- The direction is `l`, `r`, or `*` to stay.
+- `_` is a blank cell.
+- `*` matches any state or symbol. As the symbol to write or the next state, it means no change.
+- `!` at the end of a rule pauses the machine after it.
+- `;` starts a comment.
+
+The machine starts in state `0` and stops in any state that begins with `halt`. Run a program from a file with its input:
+
+```
+./bool_tool --machine add.txt 1011
+```
+
+`turing E` reads the values of the variables from the tape, in alphabetical order, and leaves the result there:
+
+```
+./bool_tool "turing a xor b" > xor.txt
+./bool_tool --machine xor.txt 10
+```
+
+The page adds step by step execution, undo, a tape that ends on the left, nondeterministic machines and links that contain the program. The rule syntax is that of [Anthony Morphett's simulator](https://morphett.info/turing/turing.html), so programs written for it can be pasted here. The code, the examples and the page are separate work.
+
+To build the page, install `js_of_ocaml`, run `dune build ./web/web.bc.js` and put `_build/default/web/web.bc.js` next to the files in `web` as `binlogic.js`.
+
 ## How it works
 
 - `simplify`, `dnf` and `cnf` use the Quine-McCluskey method and accept up to 10 variables. When several terms could complete the result, the choice is greedy, so it is always equivalent but not always the shortest possible.
@@ -72,8 +109,11 @@ The operator can also come first, as in `And (Not Zero) One`.
 | File | Content |
 |---|---|
 | `logic.ml` | expressions and algorithms |
+| `turing.ml` | Turing machines |
+| `machines.ml` | example programs |
 | `commands.ml` | commands |
 | `bool_tool.ml` | interactive tool and command line |
+| `web` | page |
 | `test_binlogic.ml` | tests |
 
 ## Tests
@@ -82,4 +122,4 @@ The operator can also come first, as in `And (Not Zero) One`.
 dune test
 ```
 
-The tests compare every transformation with the truth table on 300 random expressions.
+The tests compare every transformation with the truth table on 300 random expressions. They also build Turing machines from expressions and check their results on every input.

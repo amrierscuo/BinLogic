@@ -168,7 +168,122 @@ let test_commands () =
       ([ "a and" ], "Error: the expression is incomplete");
       ([ "" ], ""); ([ "exit" ], "quit") ]
 
+(* ---- Turing machines ---- *)
+
+let finish options program input =
+  let machine, reason = Turing.run 1_000_000 (Turing.load options program input) in
+  (machine, reason)
+
+let run_example (example : Machines.example) input =
+  let machine, _ = finish example.options example.program input in
+  (machine.state, Turing.contents machine.tape, machine.steps)
+
+let rec binary n = if n < 2 then string_of_int n else binary (n / 2) ^ string_of_int (n mod 2)
+
+let words_up_to length alphabet =
+  let extend words = List.concat_map (fun w -> List.map (fun c -> w ^ c) alphabet) words in
+  let rec grow n words = if n = 0 then words else words @ grow (n - 1) (extend words) in
+  List.sort_uniq compare (grow length [ "" ])
+
+let reverse text =
+  String.init (String.length text) (fun i -> text.[String.length text - 1 - i])
+
+let balanced text =
+  let depth =
+    String.fold_left
+      (fun depth c -> if depth < 0 then depth else if c = '(' then depth + 1 else depth - 1)
+      0 text
+  in
+  depth = 0
+
+let contains_101 text =
+  let found = ref false in
+  for i = 0 to String.length text - 3 do
+    if String.sub text i 3 = "101" then found := true
+  done;
+  !found
+
+let test_machines () =
+  let state example input = let state, _, _ = run_example example input in state in
+  let tape example input = let _, tape, _ = run_example example input in tape in
+  let verdict accepted = if accepted then "halt-accept" else "halt-reject" in
+  List.iter
+    (fun word ->
+      check_text ("palindrome " ^ word) (state Machines.palindrome word)
+        (verdict (word = reverse word));
+      check ("guess " ^ word)
+        (state Machines.guess word = "halt-accept" = contains_101 word))
+    (words_up_to 7 [ "0"; "1" ]);
+  List.iter
+    (fun word ->
+      check_text ("parentheses " ^ word) (state Machines.parentheses word)
+        (verdict (balanced word)))
+    (words_up_to 6 [ "("; ")" ]);
+  for a = 0 to 20 do
+    check_text "increment" (tape Machines.increment (binary a)) (binary (a + 1));
+    for b = 0 to 20 do
+      check_text "addition" (tape Machines.addition (binary a ^ "+" ^ binary b)) (binary (a + b))
+    done
+  done;
+  check "busy beaver" (run_example Machines.beaver "" = ("halt", "1_111111111111", 107))
+
+(* The generated machine gives the value of the expression on every row of its table. *)
+let test_from_logic () =
+  let agrees e =
+    let program, _ = Turing.of_expression e in
+    List.iter
+      (fun (values, result) ->
+        let input = String.concat "" (List.map (fun (_, v) -> if v then "1" else "0") values) in
+        let machine, _ = finish Turing.standard program input in
+        check ("machine for " ^ to_string e ^ " on " ^ input)
+          (machine.state = "halt" && Turing.contents machine.tape = (if result then "1" else "0")))
+      (truth_table e)
+  in
+  List.iter (fun text -> agrees (parse text))
+    [ "One"; "Zero"; "a"; "not a"; "a or not a"; "a and b"; "a xor b xor c xor d";
+      "a and b or a and c or b and c"; "halt and true1"; "(a -> b) <-> (c or d and e)" ];
+  let program, _ = Turing.of_expression (parse "a xor b xor c xor d xor e xor f") in
+  check "equal cases share a state" (List.length (String.split_on_char '\n' program) < 35)
+
+let test_turing_rules () =
+  let result ?(options = Turing.standard) program input =
+    match finish options (String.concat "\n" program) input with
+    | machine, Turing.Halted _ -> machine.state ^ ":" ^ Turing.contents machine.tape
+    | machine, Turing.Paused -> "paused:" ^ machine.state
+    | _, Turing.Limit -> "limit"
+    | exception Turing.Error (line, message) -> Printf.sprintf "%d:%s" line message
+  in
+  let one_way = { Turing.standard with one_way = true } in
+  let choices = { Turing.standard with nondeterministic = true } in
+  check_text "precise rules first"
+    (result [ "* * x * halt"; "0 a y * halt"; "0 * z * halt" ] "a") "halt:y";
+  check_text "state before symbol" (result [ "* a x * halt"; "0 * z * halt" ] "a") "halt:z";
+  check_text "no rule" (result [ "0 a b r 1" ] "a") "1:b";
+  check_text "no change" (result [ "0 b c * halt"; "* a * r *" ] "aab") "halt:aac";
+  check_text "head position" (result [ "0 * x * halt" ] "ab*cd") "halt:abxd";
+  check_text "spaces are blanks" (result [ "0 _ - * halt" ] "a* b") "halt:a-b";
+  check_text "unicode symbols" (result [ "0 \xc3\xa8 \xe2\x86\x92 r 0" ] "\xc3\xa8\xc3\xa8")
+    "0:\xe2\x86\x92\xe2\x86\x92";
+  check_text "breakpoint" (result [ "0 * * r 1 !"; "1 * * r halt" ] "a") "paused:1";
+  check_text "endless" (result [ "0 * * r 0" ] "") "limit";
+  check_text "left edge" (result ~options:one_way [ "0 a b l 1"; "1 b c * halt" ] "a") "halt:c";
+  check_text "no left edge" (result [ "0 a b l 1"; "1 _ c * halt" ] "a") "halt:cb";
+  check_text "comments" (result [ "; title"; ""; "0\ta b * halt ; note\r" ] "a") "halt:b";
+  check_text "missing part" (result [ ""; "0 a b r" ] "")
+    "2:a rule needs five parts: state, read, write, direction, next state";
+  check_text "long symbol" (result [ "0 ab b r 1" ] "") "1:\"ab\" is not a single symbol";
+  check_text "direction" (result [ "0 a b up 1" ] "")
+    "1:the direction must be l, r or *, not \"up\"";
+  check_text "repeated rule" (result [ "0 a b r 1"; "0 a c r 1" ] "")
+    "2:line 1 already has a rule for this state and symbol";
+  check_text "wrong choice avoided"
+    (result ~options:choices [ "0 a b * halt-reject"; "0 a c * 1"; "1 c d * halt" ] "a") "halt:d";
+  check_text "endless choices end" (result ~options:choices [ "0 _ _ * 0" ] "") "0:"
+
 let () =
+  test_machines ();
+  test_from_logic ();
+  test_turing_rules ();
   test_constants ();
   test_syntax ();
   test_simplify ();

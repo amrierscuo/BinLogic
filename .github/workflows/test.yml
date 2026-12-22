@@ -7,7 +7,36 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ocaml ocaml-dune
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ocaml ocaml-dune js-of-ocaml libjs-of-ocaml-dev
       - run: dune build
       - run: dune test
       - run: dune exec ./bool_tool.exe -- "equal not (a and b) , not a or not b"
+      - name: Build a Turing machine and run it
+        run: |
+          dune exec ./bool_tool.exe -- "turing a xor b" > xor.txt
+          dune exec ./bool_tool.exe -- --machine xor.txt 10 | tee result.txt
+          grep -qx 'Tape:  1' result.txt
+      - name: Build the page
+        run: |
+          dune build --profile release ./web/web.bc.js
+          mkdir site
+          cp web/index.html web/aero.css web/app.js site/
+          cp _build/default/web/web.bc.js site/binlogic.js
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: site
+
+  publish:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

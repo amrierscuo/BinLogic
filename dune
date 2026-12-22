@@ -1,7 +1,7 @@
 (library
  (name binlogic)
  (wrapped false)
- (modules logic commands))
+ (modules logic turing machines commands))
 
 (executable
  (name bool_tool)

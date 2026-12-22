@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BinLogic</title>
+  <meta name="description" content="Boolean logic and Turing machines, written in OCaml.">
+  <link rel="stylesheet" href="aero.css">
+  <script src="binlogic.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="window">
+    <header>
+      <h1>BinLogic</h1>
+      <nav role="tablist">
+        <button type="button" role="tab" id="tabTuring" aria-controls="turing" aria-selected="true">Turing machine</button>
+        <button type="button" role="tab" id="tabLogic" aria-controls="logic" aria-selected="false">Logic</button>
+      </nav>
+      <a href="https://github.com/amrierscuo/BinLogic">Source code</a>
+    </header>
+
+    <main id="turing" role="tabpanel" aria-labelledby="tabTuring">
+      <div class="tape" id="tape" role="img" aria-label="Tape"><div class="cells" id="cells"></div><div class="head"></div></div>
+
+      <div class="toolbar">
+        <button type="button" id="run" class="main">Run</button>
+        <button type="button" id="step">Step</button>
+        <button type="button" id="undo">Undo</button>
+        <button type="button" id="reset">Reset</button>
+        <label>Speed <input type="range" id="speed" min="0" max="10" value="3"> <output id="speedText" for="speed"></output></label>
+      </div>
+
+      <div class="status">
+        <span>State <b id="state">0</b></span>
+        <span>Steps <b id="steps">0</b></span>
+        <span id="message" role="status"></span>
+      </div>
+
+      <div class="columns">
+        <section class="editor">
+          <div class="gutter" id="gutter" aria-hidden="true"></div>
+          <div class="code">
+            <div class="mark" id="mark" hidden></div>
+            <textarea id="program" aria-label="Program" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+          </div>
+        </section>
+
+        <aside>
+          <label for="example">Example</label>
+          <select id="example"></select>
+          <label for="input">Input</label>
+          <input type="text" id="input" spellcheck="false" autocapitalize="off" autocomplete="off">
+          <label class="check"><input type="checkbox" id="oneWay"> The tape ends on the left</label>
+          <label class="check"><input type="checkbox" id="nondeterministic"> Nondeterministic</label>
+          <button type="button" id="share">Copy link</button>
+
+          <h2>Rules</h2>
+          <p>One per line: <code>state read write direction next</code></p>
+          <dl>
+            <dt><code>l</code> <code>r</code> <code>*</code></dt><dd>move left, right, or stay</dd>
+            <dt><code>_</code></dt><dd>a blank cell</dd>
+            <dt><code>*</code></dt><dd>any state or symbol; in the written part, no change</dd>
+            <dt><code>!</code></dt><dd>at the end of a rule, pause after it</dd>
+            <dt><code>;</code></dt><dd>starts a comment</dd>
+          </dl>
+          <p>The machine starts in state <code>0</code> and stops in any state that begins with <code>halt</code>. A <code>*</code> in the input marks where the head starts.</p>
+        </aside>
+      </div>
+    </main>
+
+    <main id="logic" role="tabpanel" aria-labelledby="tabLogic" hidden>
+      <form class="toolbar" id="logicForm">
+        <input type="text" id="expression" aria-label="Expression" value="a and b or not a and c or b and c" spellcheck="false" autocapitalize="off" autocomplete="off">
+        <button type="submit" class="main" value="">Evaluate</button>
+        <button type="submit" value="table">Truth table</button>
+        <button type="submit" value="simplify">Simplify</button>
+        <button type="submit" value="dnf">DNF</button>
+        <button type="submit" value="cnf">CNF</button>
+        <button type="submit" value="machine">Build Turing machine</button>
+      </form>
+      <pre id="answer" role="status"></pre>
+      <p class="note">Operators, from the tightest: <code>not</code> <code>and</code> <code>xor</code> <code>or</code> <code>-></code> <code>&lt;-></code>. Compare two expressions with <code>equal a -> b , not a or b</code>, name one with <code>x = a or b</code>, or type <code>help</code>.</p>
+    </main>
+  </div>
+  <noscript>This page needs JavaScript.</noscript>
+</body>
+</html>
