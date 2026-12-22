@@ -6,6 +6,7 @@ jobs:
   # The steps of the README, with only what it says to install.
   readme:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}

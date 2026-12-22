@@ -13,3 +13,8 @@
  (modules test_binlogic)
  (deps demo/hello.byte)
  (libraries binlogic))
+
+; What a plain "dune build" makes. The page is not here because it needs js_of_ocaml.
+(alias
+ (name default)
+ (deps bool_tool.exe test_binlogic.exe))
