@@ -4,3 +4,12 @@
  (modes js)
  (optional)
  (libraries binlogic js_of_ocaml))
+
+; The demo file goes inside the page, which then works without a server.
+(rule
+ (with-stdout-to
+  hello.ml
+  (progn
+   (echo "let file = {bytes|")
+   (cat ../demo/hello.byte)
+   (echo "|bytes}\n"))))

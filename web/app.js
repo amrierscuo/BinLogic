@@ -209,13 +209,8 @@ function demoSay(text, error = false) {
   $("demoMessage").className = error ? "error" : "";
 }
 
-async function demoProject() {
-  demoStop();
-  try {
-    const response = await fetch("hello.byte");
-    if (!response.ok) throw new Error(response.status);
-    demoOpen("hello.byte", new Uint8Array(await response.arrayBuffer()));
-  } catch { demoSay("hello.byte could not be loaded. Use Open file.", true); }
+function demoProject() {
+  demoOpen("hello.byte", Uint8Array.from(binlogic.hello, c => c.charCodeAt(0)));
 }
 
 function demoOpen(name, bytes) {

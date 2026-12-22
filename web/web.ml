@@ -169,6 +169,7 @@ let () =
           ("undo", Js.Unsafe.inject (Js.wrap_callback undo));
           ("view", Js.Unsafe.inject (Js.wrap_callback view));
           ("demoLoad", Js.Unsafe.inject (Js.wrap_callback demo_load));
+          ("hello", Js.Unsafe.inject (Js.bytestring Hello.file));
           ("demoStep", Js.Unsafe.inject (Js.wrap_callback demo_step));
           ("demoReset", Js.Unsafe.inject (Js.wrap_callback demo_reset));
           ("demoView", Js.Unsafe.inject (Js.wrap_callback demo_view));

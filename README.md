@@ -20,19 +20,37 @@ a b | a -> b
 1 1 | 1
 ```
 
-## Build and run
+## Install
 
-With OCaml 4.14 or later:
+The [page](https://amrierscuo.github.io/BinLogic/) needs no installation. To use it offline, download [binlogic.zip](https://amrierscuo.github.io/BinLogic/binlogic.zip), extract it and open `index.html`.
+
+The command line tool needs only OCaml 4.14 or later, and [dune](https://dune.build/) to build it. There are no libraries to add.
+
+| System | Command |
+|---|---|
+| Ubuntu, Debian | `sudo apt install ocaml ocaml-dune` |
+| macOS | `brew install ocaml dune` |
+| Windows | `winget install OCaml.opam`, then in a new terminal `opam init -y` and `opam install -y dune` |
+
+On Windows `opam init` also downloads and builds OCaml, which takes a while. There, put `opam exec --` before the `dune` commands below.
+
+```
+git clone https://github.com/amrierscuo/BinLogic
+cd BinLogic
+dune build
+dune exec ./bool_tool.exe
+```
+
+To run a single command, add it after `--`:
+
+```
+dune exec ./bool_tool.exe -- "simplify a or not a and b"
+```
+
+The examples below call the program `./bool_tool`. To get a file with that name, without dune:
 
 ```
 ocamlc -o bool_tool logic.ml turing.ml commands.ml bytecode.ml bool_tool.ml
-./bool_tool
-```
-
-With [dune](https://dune.build/), use `dune exec ./bool_tool.exe`. Arguments run a single command and exit:
-
-```
-./bool_tool "simplify a or not a and b"
 ```
 
 ## Commands
@@ -99,7 +117,18 @@ The machine starts in state `0` and stops in any state that begins with `halt`. 
 
 The page adds step by step execution, undo, a tape that ends on the left, nondeterministic machines and links that contain the program. The rule syntax is that of [Anthony Morphett's simulator](https://morphett.info/turing/turing.html), so programs written for it can be pasted here. The code, the examples and the page are separate work.
 
-To build the page, install `js_of_ocaml`, run `dune build ./web/web.bc.js` and put `_build/default/web/web.bc.js` next to the files in `web` as `binlogic.js`, together with `demo/hello.byte`.
+### Build the page
+
+Only the page needs `js_of_ocaml`: `sudo apt install js-of-ocaml libjs-of-ocaml-dev`, or `opam install js_of_ocaml`. Without it, `dune build` skips the page and builds the rest.
+
+```
+dune build --profile release ./web/web.bc.js
+mkdir site
+cp web/index.html web/aero.css web/app.js site/
+cp _build/default/web/web.bc.js site/binlogic.js
+```
+
+Then open `site/index.html`. It works offline and needs no server.
 
 ## Hello world in bytecode
 
@@ -114,7 +143,7 @@ The Demo tab of the page shows what every byte means and runs the program one in
 The file runs with the `ocamlrun` of OCaml 5.4. The last 12 bytes name the version, so for another one replace them:
 
 ```
-(head -c -12 demo/hello.byte; ocamlrun -M | tr -d '\n') > hello.byte
+(head -c 195 demo/hello.byte; ocamlrun -M | tr -d '\n') > hello.byte
 ocamlrun hello.byte
 ```
 
