@@ -1,0 +1,6 @@
+_build/
+*.cm*
+*.o
+*.exe
+/bool_tool
+/test_binlogic
