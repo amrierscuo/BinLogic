@@ -1,8 +1,11 @@
-; Built only where js_of_ocaml is installed.
+; The page needs js_of_ocaml, so a plain "dune build" leaves it out.
+(alias
+ (name default)
+ (deps index.html))
+
 (executable
  (name web)
  (modes js)
- (optional)
  (libraries binlogic js_of_ocaml))
 
 ; The demo file goes inside the page, which then works without a server.

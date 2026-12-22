@@ -119,7 +119,7 @@ The page adds step by step execution, undo, a tape that ends on the left, nondet
 
 ### Build the page
 
-Only the page needs `js_of_ocaml`: `sudo apt install js-of-ocaml libjs-of-ocaml-dev`, or `opam install js_of_ocaml`. Without it, `dune build` skips the page and builds the rest.
+Only the page needs `js_of_ocaml`: `sudo apt install js-of-ocaml libjs-of-ocaml-dev`, or `opam install js_of_ocaml`. A plain `dune build` leaves the page out.
 
 ```
 dune build --profile release ./web/web.bc.js
